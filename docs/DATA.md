@@ -34,6 +34,7 @@ Visitor counts are opt-in. Nothing is stored until a visitor opens the visitors 
 - The public response is a list of countries and counts, never IDs or addresses.
 - No IP address is recorded by the app.
 - If D1 is not bound, the counter reports unavailable and the rest of the app is unaffected.
+- Cloudflare's D1 free tier has a daily row read limit. When it is reached, the counter reports unavailable until midnight UTC and the rest of the app is unaffected.
 
 Cloudflare, as the host, may keep standard request logs under its own policy. The app does not write any.
 

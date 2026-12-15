@@ -77,7 +77,7 @@ npm run build
 npx wrangler deploy
 ```
 
-The Worker serves `dist/client` as static assets and `dist/server/index.js` as the API. The D1 binding is `DB`. If D1 is missing, the globe and the stream still work and only the visitor counter is unavailable.
+The Worker serves `dist/client` as static assets and `dist/server/index.js` as the API. The D1 binding is `DB`. If D1 is missing, the globe and the stream still work and only the visitor counter is unavailable. Cloudflare's D1 free tier has a daily row read limit; when it is reached, the counter reports unavailable until midnight UTC and the rest of the app is unaffected.
 
 The live site runs at https://montra-live-earth.gursi2170.workers.dev/.
 
