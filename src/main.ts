@@ -522,13 +522,7 @@ $('consent').onclick = () => {
 setInterval(() => {
   if (id && !document.hidden) presence('POST')
 }, 45000)
-$('about').onclick = $('network').onclick = () => {
-  $('story').hidden = false
-  $('people').hidden = true
-  dialog.showModal()
-}
 $('visitors').onclick = () => {
-  $('story').hidden = true
   $('people').hidden = false
   dialog.showModal()
   presence()
@@ -568,10 +562,6 @@ connect((incoming, catalog, state) => {
         : status === 'offline'
           ? 'Offline'
           : 'Reconnecting'
-  $('health').textContent =
-    status === 'live'
-      ? 'Receiving Montra activity on Elysium. The opening animation includes recent records.'
-      : 'Live feed ' + status + '. Any displayed records are historical.'
   list = incoming
   merge()
   if (opening) {

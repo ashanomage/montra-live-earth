@@ -768,9 +768,6 @@ footer > *,
     font-size: 10px;
     margin-top: 2px;
   }
-  .row:nth-child(n + 3) {
-    display: none;
-  }
   #history {
     position: absolute;
     right: 84px;
@@ -820,11 +817,6 @@ footer > *,
   }
   .folded .heading {
     border: none;
-  }
-}
-@media (max-height: 720px) and (max-width: 760px) {
-  .row:nth-child(n + 2) {
-    display: none;
   }
 }
 @media (max-height: 520px) {
