@@ -76,7 +76,7 @@ function amount(e: Activity) {
         ? 'Milestone'
         : e.kind === 'liquidity'
           ? 'Liquidity'
-          : '—'
+          : '-'
 }
 function avatar(t: Token) {
   const a = text(t.symbol.slice(0, 1), 'i')
@@ -534,7 +534,7 @@ async function stats() {
     $('vol').textContent = '$' + num(volume, 0)
     $('count').textContent = num(swaps, 0)
   } catch {
-    $('vol').textContent = $('count').textContent = '—'
+    $('vol').textContent = $('count').textContent = '-'
   }
 }
 stats()

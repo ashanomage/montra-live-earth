@@ -66,7 +66,7 @@ function identity(t: Token) {
 const short = (a: string) => a.slice(0, 6) + '…' + a.slice(-4)
 const usd = (n?: number) =>
   n == null || !Number.isFinite(n)
-    ? '—'
+    ? '-'
     : '$' +
       n.toLocaleString(
         'en-US',
@@ -339,16 +339,16 @@ export function createExplore(
       ['Price', usd(t.price)],
       [
         '24h change',
-        t.change != null ? t.change.toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%' : '—',
+        t.change != null ? t.change.toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%' : '-',
       ],
       ['Market cap', compact(t.marketCap)],
       ['24h volume', compact(t.volume)],
       ['Liquidity', compact(t.liquidity)],
-      ['Holders', t.holders?.toLocaleString('en-US') ?? '—'],
+      ['Holders', t.holders?.toLocaleString('en-US') ?? '-'],
     ]) {
       const metric = el('div')
       metric.append(el('span', '', label), el('strong', '', value))
-      if (value === '—')
+      if (value === '-')
         metric.title =
           label === 'Liquidity' ? 'USD liquidity is unavailable from this pool.' : 'Unavailable from Montra'
       stats.append(metric)
