@@ -157,7 +157,12 @@ async function select() {
     const past = await getTrades(wallet ? { wallet } : { token: selected!.address })
     if (id === request) history = past
   } catch {
-    if (id === request) historyError = true
+    if (id === request) {
+      historyError = true
+      setTimeout(() => {
+        if (id === request && !history.length && (wallet || selected)) select()
+      }, 4000)
+    }
   }
   if (id === request) {
     busy = false
@@ -528,13 +533,17 @@ $('visitors').onclick = () => {
   dialog.showModal()
   presence()
 }
+let statsRetry: ReturnType<typeof setTimeout> | undefined
 async function stats() {
   try {
     const { volume, swaps } = await getStats()
     $('vol').textContent = '$' + num(volume, 0)
     $('count').textContent = num(swaps, 0)
+    clearTimeout(statsRetry)
   } catch {
     $('vol').textContent = $('count').textContent = '-'
+    clearTimeout(statsRetry)
+    statsRetry = setTimeout(stats, 4000)
   }
 }
 stats()

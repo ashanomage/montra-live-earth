@@ -32,14 +32,25 @@ function https(x: unknown) {
     if (u.protocol === 'https:' && !u.username && !u.password) return u.href
   } catch {}
 }
-let holdUntil = 0
 async function api(path: string) {
-  if (Date.now() < holdUntil) throw Error('Waiting for rate limit')
-  const res = await fetch(API + path, { signal: AbortSignal.timeout(12000) })
-  if ([429, 503].includes(res.status))
-    holdUntil = Date.now() + 1000 * Math.min(300, Math.max(5, Number(res.headers.get('Retry-After')) || 15))
-  if (!res.ok) throw Error('Montra API ' + res.status)
-  return res.json()
+  let last: unknown = 'unavailable'
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(API + path, { signal: AbortSignal.timeout(8000) })
+      if (res.ok) return res.json()
+      last = res.status
+      if (res.status === 429 || res.status === 503) {
+        const retry = Number(res.headers.get('Retry-After')) || attempt + 1
+        await new Promise((r) => setTimeout(r, Math.min(4, Math.max(1, retry)) * 1000))
+        continue
+      }
+      break
+    } catch (e) {
+      last = e
+      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)))
+    }
+  }
+  throw Error('Montra API ' + String(last))
 }
 type Card = {
   token: Token
