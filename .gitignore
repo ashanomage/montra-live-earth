@@ -2,4 +2,3 @@ node_modules
 dist
 *.log
 .wrangler
-wrangler.deploy.jsonc

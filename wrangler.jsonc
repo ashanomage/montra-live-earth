@@ -1,25 +1,14 @@
 {
-  // Montra Live Earth: a Cloudflare Worker with static assets, an SSE proxy and
-  // an optional D1 database for the opt-in visitor presence.
-  "name": "montra-live-earth",
-  "main": "dist/server/index.js",
+  // Montra Live Earth on Cloudflare Pages: static assets plus an advanced-mode
+  // Worker in dist/client/_worker.js for the SSE proxy and the opt-in presence.
+  "name": "montraliveearth",
+  "pages_build_output_dir": "dist/client",
   "compatibility_date": "2026-11-01",
-  "assets": {
-    "directory": "dist/client",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application"
-  },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "montra-live-earth",
-      "database_id": "YOUR_D1_DATABASE_ID"
+      "database_id": "a35bbd4d-f162-4051-a8ba-ba7149775185"
     }
-  ],
-  "triggers": {
-    "crons": ["17 * * * *"]
-  },
-  "observability": {
-    "enabled": true
-  }
+  ]
 }

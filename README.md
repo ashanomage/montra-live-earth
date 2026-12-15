@@ -2,7 +2,7 @@
 
 **Every Montra trade, on a living 3D Earth.**
 
-[Live site](https://montra-live-earth.gursi2170.workers.dev/) · [Source](https://github.com/ashanomage/montra-live-earth) · [montramarkets.xyz](https://montramarkets.xyz) · [@MontraXYZ](https://x.com/MontraXYZ)
+[Live site](https://montraliveearth.pages.dev/) · [Source](https://github.com/ashanomage/montra-live-earth) · [montramarkets.xyz](https://montramarkets.xyz) · [@MontraXYZ](https://x.com/MontraXYZ)
 
 ![Montra Live Earth](docs/screens/01-hero.jpg)
 
@@ -10,7 +10,7 @@
 
 An independent live explorer for Elysium. The Earth at night, with an arc for every trade the Montra stream reports. Watch activity arrive in real time, search a token, open its market panel, inspect a trade, follow a wallet, or replay the last minutes of activity.
 
-- A live stream of Montra pool trades, proxied by a Cloudflare Worker
+- A live stream of Montra pool trades, proxied by a Cloudflare Pages Function
 - One arc per pool leg, with the token, side and USD estimate
 - Token search from `/`, by name, ticker or address
 - A token panel with market cap, volume, holders, liquidity, candles, links and a trade button
@@ -28,9 +28,9 @@ The arcs are symbolic. They are seeded from the event and drawn between points o
 
 ## The experience
 
-| Desktop | Phone | Cinematic |
+| Desktop | Phone | Live launches |
 | --- | --- | --- |
-| ![Desktop](docs/screens/01-hero.jpg) | ![Phone](docs/screens/02-mobile.jpg) | ![Cinematic](docs/screens/03-cinema.jpg) |
+| ![Desktop](docs/screens/01-hero.jpg) | ![Phone](docs/screens/02-mobile.jpg) | ![Live launches](docs/screens/03-launches.jpg) |
 
 | Token panel | Trade detail | Historical replay |
 | --- | --- | --- |
@@ -38,12 +38,12 @@ The arcs are symbolic. They are seeded from the event and drawn between points o
 
 ## How it works
 
-1. **Stream.** The Worker proxies `https://api.montramarkets.xyz/api/stream`, forwards the event stream unbuffered, validates the cursor and keeps the response open.
+1. **Stream.** The Pages Function proxies `https://api.montramarkets.xyz/api/stream`, forwards the event stream unbuffered, validates the cursor and keeps the response open.
 2. **Decode.** Each event becomes a pool leg: token, quote, side, fee-adjusted quote amount, approximate USD and a stable identity from the transaction hash and log index.
 3. **Draw.** three.js renders the night Earth. Each event becomes a seeded arc with its own hue and bend. The camera, rotation, zoom and cinematic mode are all local.
 4. **Explore.** A token panel reads details and candles from the public API. A trade opens its receipt view. A wallet filter follows one address without connecting anything.
 5. **Replay.** If the live source fails, or when historical playback is opened, the app replays `public/history.json`: 204 authentic trades across 49 pools from 2026-12-15.
-6. **Presence.** Visitor counts are strictly opt-in. A visitor who clicks "Share my country" gets a random ID, kept in memory, and the Worker stores only the country and an expiry for 90 seconds.
+6. **Presence.** Visitor counts are strictly opt-in. A visitor who clicks "Share my country" gets a random ID, kept in memory, and the Function stores only the country and an expiry for 90 seconds.
 
 ## Stack
 
@@ -51,7 +51,7 @@ The arcs are symbolic. They are seeded from the event and drawn between points o
 - three.js for the Earth, atmosphere and arcs
 - Web Audio for the ambient bed
 - Lucide icons
-- Cloudflare Workers for the SSE proxy and static assets
+- Cloudflare Pages for the static site and the SSE proxy
 - Cloudflare D1 for the optional visitor presence
 - Inter and IBM Plex Mono
 
@@ -66,20 +66,18 @@ npm run build                     # strict TypeScript and the production build
 
 On Windows, `Start Montra.cmd` installs the locked dependencies and opens the local server.
 
-The Vite dev server proxies only `/api/stream`. The presence endpoint needs a Worker or a mock.
+The Vite dev server proxies only `/api/stream`. The presence endpoint needs the Pages Function and D1.
 
 ## Deploy
 
 ```bash
-npx wrangler d1 create montra-live-earth
-# paste the database id into wrangler.jsonc
 npm run build
-npx wrangler deploy
+npx wrangler pages deploy dist/client --project-name montraliveearth
 ```
 
-The Worker serves `dist/client` as static assets and `dist/server/index.js` as the API. The D1 binding is `DB`. If D1 is missing, the globe and the stream still work and only the visitor counter is unavailable. Cloudflare's D1 free tier has a daily row read limit; when it is reached, the counter reports unavailable until midnight UTC and the rest of the app is unaffected.
+Cloudflare Pages serves `dist/client` directly and runs the Function at `functions/api/[[path]].js` for `/api/*`. The D1 binding is `DB` in `wrangler.jsonc`. If D1 is missing, the globe and the stream still work and only the visitor counter is unavailable. Cloudflare's D1 free tier has a daily row read limit; when it is reached, the counter reports unavailable until midnight UTC and the rest of the app is unaffected.
 
-The live site runs at https://montra-live-earth.gursi2170.workers.dev/.
+The live site runs at https://montraliveearth.pages.dev/.
 
 ## Project structure
 
@@ -98,8 +96,8 @@ public/
   history.json        the historical capture
   textures/           Earth imagery and credits
   fallback.jpg  mark.svg  og.jpg
-worker/index.js       the SSE proxy and the presence endpoint
-scripts/worker.mjs    copies the Worker into dist/server
+worker/index.js       the API handler shared with the Pages Function
+functions/api/[[path]].js  the Cloudflare Pages Function for /api/*
 tests/                receipt fixtures and server checks
 docs/DATA.md          data and privacy
 docs/screens/         screenshots and the preview
@@ -113,7 +111,7 @@ RESEARCH.md           the design research
 
 - Reads Montra's public API and the public Elysium RPC. No private endpoint is used.
 - The app records no IP address, no device fingerprint and no wallet.
-- If a visitor chooses to share, the Worker stores a random ID, the Cloudflare country code and a 90 second expiry in D1. The ID is in memory only and is deleted when they stop sharing. No IP is stored.
+- If a visitor chooses to share, the Function stores a random ID, the Cloudflare country code and a 90 second expiry in D1. The ID is in memory only and is deleted when they stop sharing. No IP is stored.
 - The historical capture is public trade data. It contains no wallet identity beyond the public addresses already in the stream.
 - There is no analytics script and no third-party tracker.
 
