@@ -401,8 +401,11 @@ export function connect(update: (events: Activity[], catalog: Token[], state: St
   }
   async function ingest(x: any) {
     if (!hash.test(x?.poolId) || !addr.test(x.token) || !Number.isSafeInteger(x.id)) return
-    await Promise.race([initial, wait(5000)])
-    let c = await card(x.token)
+    let c = cards.get(String(x.token).toLowerCase())
+    if (!c) {
+      await Promise.race([initial, wait(5000)])
+      c = await card(x.token)
+    }
     if (!c) {
       await wait(16000)
       if (!stopped) c = await card(x.token)
@@ -489,8 +492,47 @@ export function connect(update: (events: Activity[], catalog: Token[], state: St
       await wait(delay)
     }
   }
+  // Seed the feed with the latest MONTRA trades so rows appear on the first frame.
+  // The build inlines a fresh capture; the API path is the fallback.
+  const MONTRA = '0x063f7cc5339f92a5fd7baf3d22233044fda1f327'
+  const inline = (() => {
+    try {
+      const el = document.getElementById('seed')
+      return el ? JSON.parse(el.textContent || 'null') : null
+    } catch {
+      return null
+    }
+  })()
+  const seed = (async () => {
+    if (inline?.card?.poolId) {
+      cache(inline.card)
+      for (const t of inline.trades ?? []) {
+        if (!Number.isSafeInteger(t.id)) continue
+        cursor = Math.max(cursor, t.id)
+        void ingest({ ...t, token: inline.card.address || MONTRA, poolId: inline.card.poolId })
+      }
+      return
+    }
+    try {
+      const [detail, recent] = await Promise.all([
+        fetch(`${API}/tokens/${MONTRA}`).then((r) => r.json()),
+        fetch(`${API}/tokens/${MONTRA}/trades?limit=60`).then((r) => r.json()),
+      ])
+      const poolId = detail?.poolId
+      if (!hash.test(poolId)) return
+      cache(detail)
+      for (const t of recent?.trades ?? []) {
+        if (!Number.isSafeInteger(t.id)) continue
+        cursor = Math.max(cursor, t.id)
+        void ingest({ ...t, token: MONTRA, poolId })
+      }
+    } catch {}
+  })()
   void fallback()
-  void listen()
+  void (async () => {
+    await Promise.race([seed, wait(1500)])
+    if (!stopped) void listen()
+  })()
   void chain()
   const refresh = setInterval(() => {
     if (!document.hidden) void catalog()

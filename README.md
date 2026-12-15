@@ -36,6 +36,14 @@ The arcs are symbolic. They are seeded from the event and drawn between points o
 | --- | --- | --- |
 | ![Token panel](docs/screens/04-token.jpg) | ![Trade detail](docs/screens/05-trade.jpg) | ![Replay](docs/screens/06-replay.jpg) |
 
+## Under a second
+
+- The first paint is a 75 KB poster, not the 3D scene, so the Earth is visible immediately.
+- The app module loads after DOMContentLoaded, letting the poster win the first frame.
+- The build inlines the latest MONTRA trades and renders five rows in the HTML. The feed has real trades before the app starts.
+- Textures ship as WebP: about 0.7 MB for the pair instead of 5 MB of JPEG.
+- The 3D globe and the live stream take over as soon as they are ready, usually under two seconds on a good connection.
+
 ## How it works
 
 1. **Stream.** The Pages Function proxies `https://api.montramarkets.xyz/api/stream`, forwards the event stream unbuffered, validates the cursor and keeps the response open.
@@ -94,8 +102,11 @@ src/
   style.css  explore.css
 public/
   history.json        the historical capture
-  textures/           Earth imagery and credits
+  poster.jpg          the instant Earth poster
   fallback.jpg  mark.svg  og.jpg
+  textures/           Earth imagery, WebP plus JPEG fallback
+scripts/seed.mjs      captures the latest trades for the first paint
+seed.json             the inlined first paint seed
 worker/index.js       the API handler shared with the Pages Function
 functions/api/[[path]].js  the Cloudflare Pages Function for /api/*
 tests/                receipt fixtures and server checks
