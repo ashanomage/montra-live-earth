@@ -327,11 +327,10 @@ export function connect(update: (events: Activity[], catalog: Token[], state: St
     scheduled = false,
     streaming = false,
     lastBlock = 0,
-    cursor = 1
+    cursor: number | null = null
   let controller: AbortController | undefined
   const events = new Map<string, Activity>()
-  let archive: Activity[] = [],
-    liveRPC = 0
+  let liveRPC = 0
   const start = Date.now()
   function publish() {
     if (stopped || scheduled) return
@@ -342,7 +341,7 @@ export function connect(update: (events: Activity[], catalog: Token[], state: St
       const live = streaming || Date.now() - liveRPC < 26000
       const sorted = [...events.values()].sort((a, b) => b.time - a.time)
       while (sorted.length > 1500) events.delete(sorted.pop()!.id)
-      const visible = sorted.length ? sorted : archive
+      const visible = sorted
       const catalog = new Map([...cards].map(([a, c]) => [a, c.token]))
       for (const e of visible) if (!catalog.has(e.token.address)) catalog.set(e.token.address, e.token)
       update(
@@ -352,7 +351,7 @@ export function connect(update: (events: Activity[], catalog: Token[], state: St
           ? 'live'
           : !navigator.onLine
             ? 'offline'
-            : Date.now() - start < 6000 && !archive.length
+            : Date.now() - start < 6000
               ? 'connecting'
               : 'reconnecting',
       )
@@ -378,27 +377,6 @@ export function connect(update: (events: Activity[], catalog: Token[], state: St
     )
   }
   const initial = catalog()
-  // A raw capture from the indexer, kept separate from live results.
-  async function fallback() {
-    await wait(4200)
-    if (stopped || events.size) return
-    try {
-      const response = await fetch('/history.json')
-      const { tokens, trades } = await response.json()
-      const recorded = new Map<string, Card>()
-      for (const raw of tokens) {
-        const c = parseCard(raw)
-        if (c) recorded.set(c.token.address, c)
-      }
-      for (const t of trades) {
-        const c = recorded.get(t.token),
-          e = c && decode(t, c)
-        if (e) archive.push(e)
-      }
-      archive.sort((a, b) => b.time - a.time)
-    } catch {}
-    publish()
-  }
   async function ingest(x: any) {
     if (!hash.test(x?.poolId) || !addr.test(x.token) || !Number.isSafeInteger(x.id)) return
     let c = cards.get(String(x.token).toLowerCase())
@@ -422,11 +400,10 @@ export function connect(update: (events: Activity[], catalog: Token[], state: St
       const ctl = controller
       let timer = setTimeout(() => ctl.abort(), 16000)
       try {
-        const url = direct ? API + '/stream' : '/api/stream?after=' + cursor
-        const res = await fetch(url, {
-          headers: { Accept: 'text/event-stream', 'Last-Event-ID': String(cursor) },
-          signal: ctl.signal,
-        })
+        const url = direct ? API + '/stream' : '/api/stream' + (cursor ? '?after=' + cursor : '')
+        const headers: Record<string, string> = { Accept: 'text/event-stream' }
+        if (cursor) headers['Last-Event-ID'] = String(cursor)
+        const res = await fetch(url, { headers, signal: ctl.signal })
         if (!res.ok || !res.body || !res.headers.get('content-type')?.includes('text/event-stream')) {
           backoff = Math.max(backoff, 1000 * (Number(res.headers.get('Retry-After')) || 0))
           throw Error('Invalid stream')
@@ -451,7 +428,7 @@ export function connect(update: (events: Activity[], catalog: Token[], state: St
             if (!/^event:\s*trade$/m.test(frame)) continue
             try {
               const trade = JSON.parse(/^data:\s*(.+)$/m.exec(frame)![1])
-              if (Number.isSafeInteger(trade.id)) cursor = Math.max(cursor, trade.id)
+              if (Number.isSafeInteger(trade.id)) cursor = Math.max(cursor ?? 0, trade.id)
               void ingest(trade)
             } catch {}
           }
@@ -492,7 +469,6 @@ export function connect(update: (events: Activity[], catalog: Token[], state: St
       await wait(delay)
     }
   }
-  void fallback()
   void listen()
   void chain()
   const refresh = setInterval(() => {
