@@ -2,7 +2,7 @@
 
 **Every Montra trade, on a living 3D Earth.**
 
-[Live site](https://montraliveearth.pages.dev/) · [Source](https://github.com/ashanomage/montra-live-earth) · [montramarkets.xyz](https://montramarkets.xyz) · [@MontraXYZ](https://x.com/MontraXYZ)
+[Live site](https://montraearth.pages.dev/) · [Source](https://github.com/ashanomage/montra-live-earth) · [montramarkets.xyz](https://montramarkets.xyz) · [@MontraXYZ](https://x.com/MontraXYZ)
 
 ![Montra Live Earth](docs/screens/01-hero.jpg)
 
@@ -72,12 +72,12 @@ The Vite dev server proxies only `/api/stream`. The presence endpoint needs the 
 
 ```bash
 npm run build
-npx wrangler pages deploy dist/client --project-name montraliveearth
+npx wrangler pages deploy dist/client --project-name montraearth
 ```
 
 Cloudflare Pages serves `dist/client` directly and runs the Function at `functions/api/[[path]].js` for `/api/*`. The D1 binding is `DB` in `wrangler.jsonc`. If D1 is missing, the globe and the stream still work and only the visitor counter is unavailable. Cloudflare's D1 free tier has a daily row read limit; when it is reached, the counter reports unavailable until midnight UTC and the rest of the app is unaffected.
 
-The live site runs at https://montraliveearth.pages.dev/.
+The live site runs at https://montraearth.pages.dev/.
 
 ## Project structure
 
