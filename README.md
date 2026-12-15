@@ -38,7 +38,6 @@ The arcs are symbolic. They are seeded from the event and drawn between points o
 
 ## Speed
 
-- The build inlines the latest MONTRA trades and renders five rows in the HTML. The feed has real trades before the app starts.
 - Textures ship as WebP: about 0.7 MB for the pair instead of 5 MB of JPEG.
 - The globe and the live stream are ready in about a second on a good connection.
 
@@ -102,8 +101,6 @@ public/
   history.json        the historical capture
   fallback.jpg  mark.svg  og.jpg
   textures/           Earth imagery, WebP plus JPEG fallback
-scripts/seed.mjs      captures the latest trades for the first paint
-seed.json             the inlined first paint seed
 worker/index.js       the API handler shared with the Pages Function
 functions/api/[[path]].js  the Cloudflare Pages Function for /api/*
 tests/                receipt fixtures and server checks

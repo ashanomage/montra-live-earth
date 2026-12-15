@@ -201,7 +201,6 @@ setInterval(clock, 1000)
 function render() {
   const root = $('rows'),
     keep = new Set<Node>()
-  if (!shown.length && root.querySelector('[data-placeholder]')) return
   for (const [i, e] of shown.slice(0, 5).entries()) {
     let b = [...root.children].find((n) => (n as HTMLElement).dataset.id === e.id) as
       HTMLButtonElement | undefined
