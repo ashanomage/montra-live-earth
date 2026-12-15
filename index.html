@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Montra Live Earth · Elysium activity</title>
+    <meta
+      name="description"
+      content="Discover Montra trades, token launches and wallet activity on a living 3D Earth. An independent Elysium explorer."
+    />
+    <meta property="og:title" content="Montra Live Earth" />
+    <meta property="og:description" content="Discover Montra trades, token launches and wallet activity on a living 3D Earth. An independent Elysium explorer." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://montra-live-earth.gursi2170.workers.dev/" />
+    <meta property="og:site_name" content="Montra Live Earth" />
+    <meta property="og:image" content="/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#030507" />
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <canvas id="sky"></canvas>
+    <main id="world" aria-label="Interactive night Earth. Drag to rotate and scroll to zoom."></main>
+    <div id="labels"></div>
+    <div id="loading"><img src="/mark.svg" alt="" />MONTRA LIVE EARTH</div>
+    <header>
+      <button id="home" aria-label="Montra Live Earth home">
+        <img src="/mark.svg" alt="" /><span>MONTRA<small>LIVE EARTH</small></span>
+      </button>
+      <button id="search" aria-label="Search tokens">
+        <i data-lucide="search"></i><span>Search tokens</span><kbd>/</kbd>
+      </button>
+      <div class="right">
+        <button id="network"><b></b><span>Connecting</span></button>
+        <a id="montra" target="_blank" rel="noopener" href="https://montramarkets.xyz/"
+          >Open Montra <i data-lucide="arrow-up-right"></i
+        ></a>
+      </div>
+    </header>
+    <section id="stream" class="glass">
+      <div class="heading">
+        <i data-lucide="activity"></i><button id="fold" aria-expanded="true">Live activity</button
+        ><button id="pause" title="Pause stream"></button
+        ><button id="filters" title="Filter activity" aria-label="Filter activity">
+          <i data-lucide="sliders-horizontal"></i>
+        </button>
+      </div>
+      <button hidden id="following"></button>
+      <div id="menu" class="glass" hidden></div>
+      <div id="rows"></div>
+      <button id="history">
+        <i data-lucide="history"></i>Historical playback<i data-lucide="chevron-right"></i>
+      </button>
+    </section>
+    <section id="playback" class="glass" hidden>
+      <div>
+        <button id="play"></button><strong>Replay</strong><span id="stamp"></span
+        ><button id="speed">1×</button
+        ><button id="end" title="Return to live"><i data-lucide="x"></i></button>
+      </div>
+      <input type="range" min="0" aria-label="Playback timeline" id="seek" />
+    </section>
+    <aside>
+      <button id="rotate" title="Pause Earth rotation"></button>
+      <div class="glass">
+        <button id="plus" title="Zoom in"><i data-lucide="plus"></i></button
+        ><button id="minus" title="Zoom out"><i data-lucide="minus"></i></button>
+      </div>
+      <button id="reset" title="Reset view"><i data-lucide="scan"></i></button>
+    </aside>
+    <footer>
+      <div id="stats">
+        <div>24H VOLUME<strong id="vol">—</strong></div>
+        <div>24H TRADES<strong id="count">—</strong></div>
+      </div>
+      <nav class="glass">
+        <button id="cinema"><i data-lucide="clapperboard"></i><span>Cinematic</span></button>
+        <button id="sound" title="Enable ambient sound"></button>
+        <button id="fullscreen" title="Full screen"><i data-lucide="maximize"></i></button>
+      </nav>
+      <div id="metadata">
+        <button id="visitors" title="Visitor presence"><i data-lucide="users"></i></button
+        ><button id="about" title="About this experience"><i data-lucide="info"></i></button><time></time>
+      </div>
+    </footer>
+    <dialog id="info" class="glass">
+      <button title="Close" id="close"><i data-lucide="x"></i></button>
+      <div id="story">
+        <h2>Montra Live Earth</h2>
+        <p>One planet. One ecosystem.</p>
+        <p>
+          Independent explorer of Montra markets on Elysium. Golden paths are symbolic and never represent
+          trader locations. Select an event to replay it or follow its wallet.
+        </p>
+        <p id="health"></p>
+        <p>
+          USD values are estimates based on Montra’s quote rates when fetched. Wallets may be smart contracts.
+          Playback covers available records and may contain gaps.
+        </p>
+        <p>
+          Large trades start at $1,000 and whales at $10,000. When USD rates are missing, the visual
+          thresholds are 25 and 250 HYPE.
+        </p>
+        <p>
+          <a href="/textures/CREDITS.txt" target="_blank">NASA and Solar System Scope imagery credits ↗</a>
+        </p>
+        <a href="https://montramarkets.xyz/docs/api" target="_blank" rel="noopener">Montra data sources ↗</a>
+      </div>
+      <div id="people">
+        <h2>Visitor presence</h2>
+        <p>
+          Share your country for this tab only? Cloudflare supplies a country code. The app stores it with a
+          random session ID for active counts. No IP address is saved by the app. Presence expires after 90
+          seconds without a check-in.
+        </p>
+        <p>Visitor counts are separate from trading activity.</p>
+        <div id="countries"></div>
+        <button id="consent"></button>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

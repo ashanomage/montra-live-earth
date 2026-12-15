@@ -1,0 +1,19 @@
+MONTRA LIVE EARTH  /  Earth imagery
+
+Black Marble 2016 — NASA Earth Observatory, using VIIRS observations from
+Suomi NPP, NASA/NOAA. Black Marble project scientist Miguel Román, NASA GSFC.
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+https://science.nasa.gov/svs/black-marble-2016/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+Source image BlackMarble_2016_3km.jpg. Reprojected on a sphere in real time,
+resampled and compressed for desktop and mobile, color-graded in a shader.
+No NASA endorsement is implied. The lighting is historical satellite imagery.
+
+Relief, roughness and clouds — Solar System Scope
+https://www.solarsystemscope.com/textures/
+Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Maps resized and channel-packed by the Three.js contributors.
+https://threejs.org/examples/webgpu_tsl_earth.html
+https://threejs.org/examples/textures/planets/earth_bump_roughness_clouds_4096.jpg
+Further resampled for mobile. Clouds are animated artistically and do not
+represent current weather.
