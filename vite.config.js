@@ -1,22 +1,7 @@
 import { defineConfig } from 'vite'
 import { existsSync, readFileSync } from 'node:fs'
 
-// Keep the first paint for the poster, then load the app module.
-function deferApp() {
-  return {
-    name: 'defer-app',
-    apply: 'build',
-    enforce: 'post',
-    transformIndexHtml(html) {
-      const match = html.match(/<script type="module" crossorigin src="([^"]+)"><\/script>/)
-      if (!match) return html
-      const loader = `<script>(function(){var s=${JSON.stringify(match[1])};function b(){import(s).catch(function(e){console.error(e)})}function q(){requestAnimationFrame(function(){requestAnimationFrame(b)})}if(document.readyState==='loading')addEventListener('DOMContentLoaded',q);else q()})();</script>`
-      return html.replace(match[0], '').replace('</body>', loader + '</body>')
-    },
-  }
-}
-
-// Inline the latest MONTRA trades so the feed has rows on the first frame.
+// Inline the latest MONTRA trades so the feed has real rows on the first frame.
 function inlineSeed() {
   return {
     name: 'inline-seed',
@@ -37,14 +22,14 @@ function inlineSeed() {
           return `<button class="row" data-placeholder="1" data-id="${t.id}"><i class="avatar">${esc(symbol[0] ?? '')}</i><span>${symbol}<small class="${side}">${t.isBuy ? 'Buy' : 'Sell'}</small></span><span>$${usd.toFixed(2)}<small data-time="${t.t}">now</small></span></button>`
         })
         .join('')
-      const htmlWithRows = rows ? html.replace('<div id="rows"></div>', `<div id="rows">${rows}</div>`) : html
-      return htmlWithRows.replace('</head>', `<script id="seed" type="application/json">${seed}</script></head>`)
+      const withRows = rows ? html.replace('<div id="rows"></div>', `<div id="rows">${rows}</div>`) : html
+      return withRows.replace('</head>', `<script id="seed" type="application/json">${seed}</script></head>`)
     },
   }
 }
 
 export default defineConfig({
-  plugins: [deferApp(), inlineSeed()],
+  plugins: [inlineSeed()],
   server: {
     proxy: {
       '/api/stream': {
